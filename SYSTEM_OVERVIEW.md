@@ -225,7 +225,7 @@ aggregate metrics across all regions.
 
 ### Web
 - `npm run dev` (clears `.next`), `build`, `start`, `lint`, `test` (vitest), `typecheck` (`tsc --noEmit -p tsconfig.typecheck.json`), `genkit:dev/watch`
-- Deploys via Firebase App Hosting on push to `main` (backend `ciss-workforce`). Vercel is retired; scheduled endpoints are triggered externally with `CRON_SECRET`.
+- Deploys via `firebase deploy --only apphosting --project ciss-workforce` (local-source App Hosting deploy; `firebase.json` → `apphosting.backendId`, env in `apphosting.yaml`). The backend is not GitHub-connected, so push to `main` alone does not deploy. Vercel is retired; scheduled endpoints are triggered externally with `CRON_SECRET`.
 - Firebase deploy: `firebase deploy --only firestore:rules,indexes,storage:rules`
 - Node 22.x. `postinstall: patch-package`.
 

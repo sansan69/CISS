@@ -84,14 +84,15 @@ deployment or with the same secret supplied.
 ### Step 5 — Deploy and lock the host
 
 The app runs on **Firebase App Hosting** (Vercel is retired). Create the state's App Hosting
-backend in that state's Firebase project, connected to the `sansan69/CISS` repo branch/folder
-for that state, with `apphosting.yaml` setting `REGION_CODE`, `REGION_NAME`, the `NEXT_PUBLIC_*`
-Firebase web values, `FIREBASE_ADMIN_SDK_CONFIG_BASE64` (Secret Manager), and
-`REGION_ALLOWED_DOMAINS`. Example:
+backend in that state's Firebase project with `apphosting.yaml` setting `REGION_CODE`,
+`REGION_NAME`, the `NEXT_PUBLIC_*` Firebase web values, `FIREBASE_ADMIN_SDK_CONFIG_BASE64`
+(Secret Manager), and `REGION_ALLOWED_DOMAINS`. Like Kerala, deploy it as a **local-source
+deploy** from a checkout of this repo (the backend need not be GitHub-connected):
 
 ```bash
 firebase apphosting:backends:create --project <project-id> --backend <backend-name> \
   --location asia-south1 --root-dir .
+firebase deploy --only apphosting --project <project-id>   # after firebase.json apphosting.backendId is set for that state
 ```
 
 Then connect the custom domain (`firebase hosting` / App Hosting domain mapping) and add the DNS

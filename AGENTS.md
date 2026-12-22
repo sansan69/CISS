@@ -39,7 +39,7 @@ memory — lives in the **SANJAY BACKUP workspace**:
 - Attendance: QR (HMAC token) + GPS geofence (150 m), strict IN→OUT; shifts 2x12 / 3x8.
 - Payroll engine: EPF 12%/EPS 8.33% (cap ₹15k), ESIC 0.75/3.25 (cap ₹21k), Kerala PT slabs, TDS
   new regime — see `src/lib/payroll/defaults.ts`.
-- Firebase App Hosting deploys on push to `main` (backend `ciss-workforce`; rollouts: `firebase apphosting:rollouts:list ciss-workforce`). **Vercel is no longer used.** Firebase rules: `firebase deploy --only firestore:rules,indexes,storage:rules`.
+- Deploy: `firebase deploy --only apphosting --project ciss-workforce` from the repo root (local-source deploy; the backend is not GitHub-connected, so push to `main` alone does not deploy). **Vercel is no longer used.** Firebase rules: `firebase deploy --only firestore:rules,indexes,storage:rules`.
 - This AGENTS.md is a local convenience pointer — not part of the app build.
 
 ## Preferred project workflow
