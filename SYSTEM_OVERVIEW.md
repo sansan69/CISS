@@ -3,7 +3,7 @@
 > Living architectural memory for both the Next.js web platform (`CISS/`) and the
 > Flutter Android app (`CISS-Mobile/`). Read this first when picking up work.
 > Detailed per-change history lives in `CISS/MEMORY.md` and `CISS-Mobile/Memory.md`.
-> Last refreshed: 2026-07-05.
+> Last refreshed: 2026-12-22 (hosting moved to Firebase App Hosting; Vercel retired).
 
 ---
 
@@ -17,7 +17,7 @@ It ships as **two products that share one Firebase + API backend**:
 
 | Product | Repo | Stack | Role |
 |---|---|---|---|
-| Web platform | `/Users/mymac/Documents/CISS` | Next.js 15.5 (App Router), React 18, TypeScript, Firebase, ShadCN/Tailwind, Vercel | Admin / super-admin / field-officer / client / guard PWA + the **region control plane** |
+| Web platform | `/Users/mymac/Documents/CISS` | Next.js 15.5 (App Router), React 18, TypeScript, Firebase, ShadCN/Tailwind, Firebase App Hosting | Admin / super-admin / field-officer / client / guard PWA + the **region control plane** |
 | Mobile app | `/Users/mymac/Documents/CISS-Mobile` | Flutter 3 (Material 3), Riverpod, go_router, Firebase, Dio | Guard + field-officer + admin + client operations client (Android) |
 
 Both point at the same backend: **`https://cisskerala.site`** (Firebase project
@@ -101,9 +101,10 @@ Key files:
 - `guard/`: attendance-calendar, bottom-nav, header
 - Plus `qr-scanner-dialog.tsx`, `pwa-loader.tsx`, `error-boundary.tsx`, location/patrol/work-orders panels
 
-### Vercel config (`vercel.json`)
-- Crons: `/api/attendance/auto-checkout` (daily 2 AM), `/api/internal/automation-worker` (daily 3:15 AM, hobby-compatible)
-- Headers: content-type + caching for `public/downloads/*.apk` and the Android update manifest JSON
+### Hosting config (`apphosting.yaml`, `firebase.json`)
+- Live on **Firebase App Hosting** — backend `ciss-workforce`, `asia-southeast1`, runtime nodejs22, backend URL `https://ciss-workforce--ciss-workforce.asia-southeast1.hosted.app`; custom domain `cisskerala.site`. Hosting site `ciss-workforce.web.app`. **Vercel is retired** (Nov 2026).
+- Scheduled endpoints (`/api/attendance/auto-checkout`, `/api/internal/automation-worker`, `/api/internal/enrollment-draft-cleanup`) are triggered from outside Vercel with `CRON_SECRET` (`Authorization: Bearer`); `vercel.json` remains only as legacy documentation and does not schedule anything under App Hosting.
+- App Hosting ignores Vercel rewrites/headers: the APK is published to Cloud Storage at build time (`CISS_REDIRECT_ANDROID_APK=true`) and served through `/api/public/download/android/file`.
 
 ---
 
@@ -140,15 +141,15 @@ Key files:
 ## 5. The multi-state region automation system (centerpiece)
 
 Lets a super-admin, from the KL control plane, **provision an entire new state's
-Firebase project + Vercel deployment** end-to-end.
+Firebase project + App Hosting deployment** end-to-end.
 
 ### What a "region" is
 A region = a state (KL home). Each runs isolated: own Firebase project (Auth +
-Firestore + Storage), own Vercel project, own `REGION_CODE`/`REGION_NAME`, own
+Firestore + Storage), own App Hosting backend, own `REGION_CODE`/`REGION_NAME`, own
 admin. Stored as docs in **`regions`** collection keyed by region code. Type:
 `RegionRecord` (`src/types/region.ts`) holds codes, status lifecycle, full SDK
 config (web+android keys, appIds, storage bucket), `regionAdminEmail`,
-onboarding checklist, validation/preflight/readiness summaries, Vercel project
+onboarding checklist, validation/preflight/readiness summaries, hosting project
 name/URLs, `automationJobId`.
 
 Status lifecycle: `draft → config_pending → validated → seeded → ready → live → suspended → error`
@@ -170,7 +171,7 @@ Status lifecycle: `draft → config_pending → validated → seeded → ready �
 10. `deploy_rules` — deploy local firestore.rules/storage.rules/indexes into new project
 11. `seed_defaults` — compliance settings, enrollment-form config, setup-progress
 12. `create_admin` — regional admin user + claims + temp password (returned once)
-13. `provision_vercel` — ensure project → set env (APP_MODE=regional, all Firebase keys, base64 SA JSON) → deploy → health check
+13. `provision_vercel` — **legacy Vercel step**: skipped by the pipeline now that Vercel is retired. Create the region's Firebase App Hosting backend manually (`firebase apphosting:backends:create`), per the multistate runbook step 5.
 14. `verify_ready` — re-validate Firestore/Auth/Storage → flip status to `ready`
 
 ### Execution model
@@ -224,19 +225,19 @@ aggregate metrics across all regions.
 
 ### Web
 - `npm run dev` (clears `.next`), `build`, `start`, `lint`, `test` (vitest), `typecheck` (`tsc --noEmit -p tsconfig.typecheck.json`), `genkit:dev/watch`
-- Deploys to Vercel on push to `main`. Crons in `vercel.json`.
+- Deploys via Firebase App Hosting on push to `main` (backend `ciss-workforce`). Vercel is retired; scheduled endpoints are triggered externally with `CRON_SECRET`.
 - Firebase deploy: `firebase deploy --only firestore:rules,indexes,storage:rules`
 - Node 22.x. `postinstall: patch-package`.
 
 ### Mobile
 - `flutter run --dart-define-from-file=mobile.env`
-- Release: `flutter build apk --release --split-per-abi` → copy arm64-v8a APK to `CISS/public/downloads/ciss-workforce-latest.apk` (+ versioned copy) → commit → Vercel serves it
+- Release: `flutter build apk --release --split-per-abi` → copy arm64-v8a APK to `CISS/public/downloads/ciss-workforce-latest.apk` (+ versioned copy) → commit → App Hosting serves it
 - CI: `.github/workflows/build-apk.yml` (Java 17, Flutter 3.29.2, on `v*` tags + dispatch)
 - Release-signed via `android/key.properties`
 - Flutter 3.44-compatible (commit `5141c45`)
 
 ### Config / secrets
-- Web `.env.*`: Firebase web config, `FIREBASE_ADMIN_*` (Base64/JSON/split/ADC), `SUPER_ADMIN_EMAIL`, `OPENCAGE_API_KEY`, OpenRouter/Gemini keys, `APP_MODE`/`REGION_CODE`/`REGION_NAME`/`GUARD_AUTH_EMAIL_DOMAIN`, `CRON_SECRET`, `REGION_CONNECTIONS_SECRET`, `VERCEL_TOKEN`
+- Web `.env.*`: Firebase web config, `FIREBASE_ADMIN_*` (Base64/JSON/split/ADC), `SUPER_ADMIN_EMAIL`, `OPENCAGE_API_KEY`, OpenRouter/Gemini keys, `APP_MODE`/`REGION_CODE`/`REGION_NAME`/`GUARD_AUTH_EMAIL_DOMAIN`, `CRON_SECRET`, `REGION_CONNECTIONS_SECRET`; secrets via Secret Manager in `apphosting.yaml` (`OPENCAGE_API_KEY`, `GEMINI_API_KEY`, `REGION_CONNECTIONS_SECRET`). `VERCEL_TOKEN` is legacy/unused.
 - Mobile `mobile.env`: `CISS_API_BASE_URL`, branding (`CISS_COMPANY_*`), Firebase web keys (named `NEXT_PUBLIC_FIREBASE_*` for parity), `NEXT_PUBLIC_SUPER_ADMIN_EMAIL`. **Admin SDK stays web-only.**
 
 ---

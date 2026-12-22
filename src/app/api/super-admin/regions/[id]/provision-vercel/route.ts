@@ -22,6 +22,16 @@ export async function POST(
 
     const region = { id: regionSnap.id, ...regionSnap.data() } as RegionRecord;
 
+    if (!process.env.VERCEL_TOKEN && !process.env.VERCEL_API_TOKEN) {
+      return NextResponse.json(
+        {
+          error:
+            "Vercel provisioning is retired — cisskerala.site runs on Firebase App Hosting. Create the region's App Hosting backend manually (docs/2026-11-02-multistate-onboarding-runbook.md step 5).",
+        },
+        { status: 410 },
+      );
+    }
+
     const project = await ensureVercelProject(region);
     const envVars = await buildRegionEnvConfig(region);
 

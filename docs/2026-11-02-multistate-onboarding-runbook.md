@@ -83,11 +83,20 @@ deployment or with the same secret supplied.
 
 ### Step 5 — Deploy and lock the host
 
-**Provision Vercel** creates the regional project and injects `REGION_CODE`, `REGION_NAME`,
-`NEXT_PUBLIC_*` Firebase web values, `FIREBASE_ADMIN_SDK_CONFIG_BASE64` and
-`REGION_ALLOWED_DOMAINS`. Then add the CNAME shown by the domain action and let Vercel issue the
-certificate. The deployment answers only on the enrolled domains; preview URLs are blocked by
-design.
+The app runs on **Firebase App Hosting** (Vercel is retired). Create the state's App Hosting
+backend in that state's Firebase project, connected to the `sansan69/CISS` repo branch/folder
+for that state, with `apphosting.yaml` setting `REGION_CODE`, `REGION_NAME`, the `NEXT_PUBLIC_*`
+Firebase web values, `FIREBASE_ADMIN_SDK_CONFIG_BASE64` (Secret Manager), and
+`REGION_ALLOWED_DOMAINS`. Example:
+
+```bash
+firebase apphosting:backends:create --project <project-id> --backend <backend-name> \
+  --location asia-south1 --root-dir .
+```
+
+Then connect the custom domain (`firebase hosting` / App Hosting domain mapping) and add the DNS
+records shown. The deployment answers only on the enrolled domains; default `*.hosted.app` URLs
+are blocked by the host lock.
 
 ### Step 6 — State team activation
 
@@ -133,7 +142,7 @@ These are app-side, not infrastructure, and apply to Tamil Nadu today.
 - [ ] `init-region-firebase.ts` dry-run clean
 - [ ] `onboard-region.ts --apply --rules --indexes --seed` complete
 - [ ] Region registered, validated, seeded, admin created in State Management
-- [ ] Vercel project provisioned; environment variables present; deployment green
+- [ ] Firebase App Hosting backend created for the state project; env vars/secrets present; rollout green
 - [ ] DNS CNAME added, certificate issued, host lock verified
 - [ ] Regional admin signs in, wizard completed, districts match the state list
 - [ ] Clients, sites and field officers created; guard enrolment tested end to end

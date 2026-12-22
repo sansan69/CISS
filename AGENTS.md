@@ -28,8 +28,10 @@ memory — lives in the **SANJAY BACKUP workspace**:
 
 ## Platform facts
 
-- Live: **https://cisskerala.site** (Vercel). Firebase project **`ciss-workforce`** — Firestore
-  `(default)`, Storage `ciss-workforce.firebasestorage.app`. MCP active project set to
+- Live: **https://cisskerala.site** — **Firebase App Hosting** backend `ciss-workforce`
+  (`asia-southeast1`, nodejs22, config `apphosting.yaml`). Firebase project
+  **`ciss-workforce`** — Firestore `(default)`, Storage `ciss-workforce.firebasestorage.app`.
+  MCP active project set to
   `ciss-workforce` (project_dir this repo).
 - Roles: `superAdmin` / `admin` / `hr` / `accounts` / `compliance` / `fieldOfficer` / `client` /
   `guard` (synthetic email `{phone}@guard.cisskerala.app` + 4–6 digit PIN). Field officers are
@@ -37,7 +39,7 @@ memory — lives in the **SANJAY BACKUP workspace**:
 - Attendance: QR (HMAC token) + GPS geofence (150 m), strict IN→OUT; shifts 2x12 / 3x8.
 - Payroll engine: EPF 12%/EPS 8.33% (cap ₹15k), ESIC 0.75/3.25 (cap ₹21k), Kerala PT slabs, TDS
   new regime — see `src/lib/payroll/defaults.ts`.
-- Deploys to Vercel on push to `main`. Firebase rules: `firebase deploy --only firestore:rules,indexes,storage:rules`.
+- Firebase App Hosting deploys on push to `main` (backend `ciss-workforce`; rollouts: `firebase apphosting:rollouts:list ciss-workforce`). **Vercel is no longer used.** Firebase rules: `firebase deploy --only firestore:rules,indexes,storage:rules`.
 - This AGENTS.md is a local convenience pointer — not part of the app build.
 
 ## Preferred project workflow

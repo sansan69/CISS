@@ -102,7 +102,7 @@ function checklistItems(region?: RegionRecord | null) {
     { label: "Rules deployed", done: checklist?.rulesDeployed ?? false },
     { label: "Indexes deployed", done: checklist?.indexesDeployed ?? false },
     { label: "Storage bucket verified", done: checklist?.storageBucketVerified ?? false },
-    { label: "Vercel configured", done: checklist?.vercelConfigured ?? false },
+    { label: "Hosting (legacy Vercel)", done: checklist?.vercelConfigured ?? false },
   ];
 }
 
@@ -790,7 +790,7 @@ export default function RegionOnboardingPage() {
                   <p><span className="font-medium">Storage Bucket:</span> {selectedRegion.storageBucket || "Pending"}</p>
                   <p><span className="font-medium">Region Admin:</span> {selectedRegion.regionAdminEmail || "Pending"}</p>
                   <p><span className="font-medium">Encrypted HQ connection:</span> {selectedRegion.persistentConnectionReady ? "Ready" : "Pending"}</p>
-                  <p><span className="font-medium">Vercel Project:</span> {selectedRegion.vercelProjectName || "Pending"}</p>
+                  <p><span className="font-medium">Hosting (legacy Vercel):</span> {selectedRegion.vercelProjectName || "Pending"}</p>
                   <p><span className="font-medium">Regional App:</span> {selectedRegion.vercelProductionUrl || "Pending"}</p>
                   <p><span className="font-medium">Onboarding:</span>{" "}
                     <Badge variant="secondary" className="align-middle">
@@ -1134,7 +1134,7 @@ export default function RegionOnboardingPage() {
                     disabled={isProvisioning || selectedRegion.isSynthetic}
                   >
                     {isProvisioning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
-                    Provision Vercel
+                    Provision hosting (legacy)
                   </Button>
                   <Button
                     variant="outline"
@@ -1310,7 +1310,7 @@ export default function RegionOnboardingPage() {
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No Vercel project yet. Click &quot;Provision Vercel&quot; to create one.
+                    No Vercel project yet — Vercel is retired; deploy via Firebase App Hosting (onboarding runbook step 5).
                   </p>
                 )}
               </CardContent>

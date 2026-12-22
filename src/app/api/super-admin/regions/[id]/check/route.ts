@@ -233,11 +233,12 @@ export async function GET(
             : `Deployment at ${vercelProductionUrl} is not responding. Check Vercel dashboard.`,
       });
     } else {
+      // Hosting runs on Firebase App Hosting now; a Vercel URL is no longer required.
       checks.push({
         checkId: "vercel_url",
-        label: "Vercel deployment URL",
-        passed: false,
-        message: "No Vercel production URL configured. Run Vercel provisioning first.",
+        label: "Deployment URL",
+        passed: true,
+        message: "Hosting is on Firebase App Hosting (Vercel retired); no Vercel URL configured.",
       });
     }
 

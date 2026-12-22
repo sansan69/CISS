@@ -9,7 +9,7 @@ This file is the current architecture and product-memory snapshot for the repo. 
 - Main product: `CISS Workforce`, a Next.js 15 App Router PWA for workforce operations.
 - Frontend stack: React 18, TypeScript, Tailwind CSS, Radix/ShadCN-style UI primitives.
 - Backend/runtime: Firebase client SDK on the frontend plus Firebase Admin in Next.js API routes.
-- Deployment assumption: standard Next.js runtime on Node `22.x`.
+- Deployment: Firebase App Hosting (`apphosting.yaml`), standard Next.js runtime on Node `22.x`.
 
 ## Runtime modes
 

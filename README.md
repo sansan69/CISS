@@ -45,7 +45,7 @@ The application serves two primary user roles:
 
 ## 4. Server-Side Environment Setup
 
-For server-side functionality like PDF generation to work, you must configure environment variables in your Vercel project settings.
+For server-side functionality like PDF generation to work, you must configure environment variables in the Firebase App Hosting backend (`apphosting.yaml` env entries plus Secret Manager secrets).
 
 1.  **`FIREBASE_STORAGE_BUCKET`**: Add your Firebase Storage bucket URL (e.g., `ciss-workforce.appspot.com`).
 2.  **`FIREBASE_ADMIN_SDK_CONFIG_BASE64`** (Recommended): This is the most reliable way to store your multi-line service account key.
@@ -53,7 +53,7 @@ For server-side functionality like PDF generation to work, you must configure en
     -   Click "Generate new private key" and download the JSON file.
     -   Encode the entire content of that JSON file into a single-line Base64 string. You can use an online tool or a terminal command:
         `cat /path/to/your/service-account.json | base64`
-    -   Copy the resulting Base64 string and add it as the value for this environment variable in Vercel.
+    -   Copy the resulting Base64 string and add it as the value for this environment variable in the App Hosting environment (`apphosting.yaml` / Secret Manager).
 3.  **`DEFAULT_GEOFENCE_RADIUS_METERS`** (Optional): Default attendance radius when a site does not define its own geofence. Defaults to `150`.
 4.  **`OPENCAGE_API_KEY`**: Required for server-side site geocoding.
 5.  **`AADHAAR_KMS_KEY_NAME`**: Required for Aadhaar envelope encryption. Set it to the full Google Cloud KMS CryptoKey resource name and grant the application service account only the KMS encrypt/decrypt permissions it needs.

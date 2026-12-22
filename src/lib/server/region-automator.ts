@@ -75,7 +75,7 @@ export const AUTOMATION_STEPS: { stepId: AutomationStepId; label: string }[] = [
   { stepId: "deploy_rules", label: "Deploy security rules & indexes" },
   { stepId: "seed_defaults", label: "Seed default configurations" },
   { stepId: "create_admin", label: "Create region admin account" },
-  { stepId: "provision_vercel", label: "Provision Vercel project & deploy" },
+  { stepId: "provision_vercel", label: "Hosting backend (legacy Vercel; App Hosting is manual)" },
   { stepId: "verify_ready", label: "Verify region readiness" },
 ];
 
@@ -96,6 +96,16 @@ function completeStep(
 
 function failStep(step: AutomationStepResult, error: string): AutomationStepResult {
   return { ...step, status: "failed", completedAt: now(), elapsedMs: elapsedMs(step.startedAt), error };
+}
+
+function skipStep(step: AutomationStepResult, reason: string): AutomationStepResult {
+  return {
+    ...step,
+    status: "skipped",
+    completedAt: now(),
+    elapsedMs: elapsedMs(step.startedAt),
+    result: { skipped: true, reason },
+  };
 }
 
 async function acquireLock(adminDb: Firestore): Promise<boolean> {
@@ -322,14 +332,6 @@ async function executePreflight(
     label: "REGION_CONNECTIONS_SECRET configured",
     passed: hasRegionConnectionsSecret,
     message: hasRegionConnectionsSecret ? "Secret is configured" : "REGION_CONNECTIONS_SECRET is not set",
-  });
-
-  const hasVercelToken = Boolean(process.env.VERCEL_TOKEN || process.env.VERCEL_API_TOKEN);
-  checks.push({
-    checkId: "vercel_token",
-    label: "Vercel API token configured",
-    passed: hasVercelToken,
-    message: hasVercelToken ? "Vercel token is configured" : "VERCEL_TOKEN is not set",
   });
 
   const allPassed = checks.every((c) => c.passed);
@@ -599,6 +601,15 @@ async function executeProvisionVercel(
   step: AutomationStepResult,
   context: AutomationContext,
 ): Promise<AutomationStepResult> {
+  // Vercel is retired: the platform runs on Firebase App Hosting. Without a legacy
+  // VERCEL_TOKEN this step is skipped; create the App Hosting backend manually
+  // (docs/2026-11-02-multistate-onboarding-runbook.md step 5).
+  if (!process.env.VERCEL_TOKEN && !process.env.VERCEL_API_TOKEN) {
+    return skipStep(
+      step,
+      "Vercel is retired — the site runs on Firebase App Hosting. Create this region's App Hosting backend manually (multistate onboarding runbook, step 5).",
+    );
+  }
   const project = await ensureVercelProject(context.region);
   const env = await buildRegionEnvConfig(context.region);
   if (context.serviceAccountJson) {
